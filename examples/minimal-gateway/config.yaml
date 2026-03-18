@@ -1,0 +1,57 @@
+# Minimal Gateway Configuration
+# Combina patterns 01 (Router) + 02 (Circuit Breaker) + 03 (Normalization) + 04 (Context Routing)
+
+gateway:
+  default_provider: "deepseek"
+  output_reserve_tokens: 8000
+
+providers:
+  deepseek:
+    default_model: "deepseek-chat"
+    models: ["deepseek-chat", "deepseek-reasoner"]
+    context_window: 64000     # Real: 64K (marketing dice 128K)
+    max_output: 8000
+    cost_tier: 1
+
+  openai:
+    default_model: "gpt-5.3"
+    models: ["gpt-5.3", "gpt-5.4", "gpt-4.1", "gpt-4.1-mini"]
+    context_window: 400000
+    max_output: 128000
+    cost_tier: 2
+
+  gemini:
+    default_model: "gemini-3.1-pro-preview"
+    models: ["gemini-3.1-pro-preview", "gemini-3-flash", "gemini-2.5-pro", "gemini-2.5-flash"]
+    context_window: 1000000
+    max_output: 64000
+    cost_tier: 2
+
+  groq:
+    default_model: "llama-3.3-70b-versatile"
+    models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    context_window: 128000
+    max_output: 8000
+    cost_tier: 1
+
+  grok:
+    default_model: "grok-4-1-fast-reasoning"
+    models: ["grok-4-1-fast-reasoning", "grok-3", "grok-3-mini"]
+    context_window: 131000
+    max_output: 4000
+    cost_tier: 2
+
+circuit_breaker:
+  max_failures: 3
+  recovery_seconds: 300       # 5 minutos
+
+rate_limit:
+  max_per_second: 1.0           # In production: 1 req/sec per provider
+  max_per_month: 2000           # Monthly budget
+
+fallback_chain:
+  deepseek: "openai"
+  openai: "gemini"
+  groq: "openai"
+  grok: "gemini"
+  gemini: null                # Gemini es el ultimo recurso
